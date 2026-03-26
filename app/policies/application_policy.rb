@@ -1,4 +1,6 @@
 class ApplicationPolicy < ActionPolicy::Base
+  authorize :member
+
   alias_rule :edit?, to: :update?
   alias_rule :new?, to: :create?
 

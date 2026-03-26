@@ -1,7 +1,8 @@
 class Member::ProjectsController < Member::ApplicationController
   def index
     authorize! Project, to: :index?
-    @pagy, @projects = Pagy::OffsetPaginator.paginate(Project.recent.includes(:created_by), request: request, limit: 20)
+    pagy_request = Pagy::Request.new(request: request, limit: 20)
+    @pagy, @projects = Pagy::OffsetPaginator.paginate(Project.recent.includes(:created_by), request: pagy_request, limit: 20)
   end
 
   def show

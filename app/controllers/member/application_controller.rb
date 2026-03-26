@@ -14,6 +14,8 @@ class Member::ApplicationController < ::ApplicationController
     @member
   end
 
+  alias_method :current_user, :current_member
+
   def set_member
     @member = Current.member
   end

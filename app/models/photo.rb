@@ -7,12 +7,6 @@ class Photo < ApplicationRecord
   # Validations
   validate :file_attached
 
-  private
-
-  def file_attached
-    errors.add(:file, "must be attached") unless file.attached?
-  end
-
   # Scopes
   scope :ordered, -> { order(created_at: :asc) }
 
@@ -21,7 +15,12 @@ class Photo < ApplicationRecord
 
   private
 
+  def file_attached
+    errors.add(:file, "must be attached") unless file.attached?
+  end
+
   def enqueue_processing
     Photo::ProcessingJob.perform_later(self)
   end
 end
+

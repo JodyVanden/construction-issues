@@ -49,25 +49,25 @@ locations = levels.map do |attrs|
 end
 
 issue_data = [
-  { title: "Cracked render on exterior wall", category: :defect, severity: :major,
+  { title: "Cracked render on exterior wall", category: :finishing, severity: :major,
     status: :open, location: locations[1], due_date: 5.days.from_now },
-  { title: "Missing fire stopping around pipe penetration", category: :safety,
+  { title: "Missing fire stopping around pipe penetration", category: :plumbing,
     severity: :critical, status: :open, location: locations[0], due_date: 2.days.ago },
-  { title: "Incomplete paint to stairwell handrail", category: :incomplete,
+  { title: "Incomplete paint to stairwell handrail", category: :finishing,
     severity: :minor, status: :in_progress, location: locations[2], assigned_to: contractor },
-  { title: "Waterproofing membrane not turned up to sill", category: :defect,
+  { title: "Waterproofing membrane not turned up to sill", category: :waterproofing,
     severity: :major, status: :open, location: locations[1], due_date: 3.days.from_now },
-  { title: "Window sealant missing at junction", category: :defect,
+  { title: "Window sealant missing at junction", category: :waterproofing,
     severity: :minor, status: :resolved, location: locations[2] },
-  { title: "Non-compliant balustrade height", category: :non_compliance,
+  { title: "Non-compliant balustrade height", category: :structural,
     severity: :critical, status: :open, location: locations[3], due_date: 1.day.ago },
-  { title: "Hollow tiles in lobby", category: :defect,
+  { title: "Hollow tiles in lobby", category: :finishing,
     severity: :major, status: :in_progress, location: locations[1], assigned_to: contractor },
-  { title: "Stormwater grate not installed", category: :incomplete,
+  { title: "Stormwater grate not installed", category: :plumbing,
     severity: :major, status: :open, location: locations[4], due_date: 7.days.from_now },
-  { title: "Electrical conduit exposed in carpark", category: :safety,
+  { title: "Electrical conduit exposed in carpark", category: :electrical,
     severity: :major, status: :resolved, location: locations[0] },
-  { title: "Door closer adjustment required", category: :defect,
+  { title: "Door closer adjustment required", category: :other,
     severity: :minor, status: :closed, location: locations[2] }
 ]
 

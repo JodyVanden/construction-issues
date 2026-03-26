@@ -6,7 +6,7 @@ class Member::IssuesController < Member::ApplicationController
     base = @project.issues.includes(:location, :assigned_to, :reported_by)
     base = base.where(assigned_to: @member) if @member.contractor?
     filtered = Issue::FilterQuery.new(base.recent).call(filter_params)
-    @pagy, @issues = pagy(filtered, limit: 25)
+    @pagy, @issues = Pagy::OffsetPaginator.paginate(filtered, request: request, limit: 25)
   end
 
   def show

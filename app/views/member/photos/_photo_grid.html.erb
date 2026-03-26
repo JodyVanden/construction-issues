@@ -1,0 +1,19 @@
+<%# Photo grid — rendered inside the issue show page %>
+<div id="photos">
+  <% photos.each do |photo| %>
+    <div>
+      <% if photo.thumbnail.attached? %>
+        <%= image_tag photo.thumbnail, alt: photo.caption.presence || "Photo" %>
+      <% elsif photo.file.attached? %>
+        <%= image_tag photo.file, alt: photo.caption.presence || "Photo" %>
+      <% end %>
+      <% if photo.caption.present? %>
+        <p><%= photo.caption %></p>
+      <% end %>
+      <% if allowed_to?(:destroy?, photo) %>
+        <%= button_to "Remove", project_issue_photo_path(project, issue, photo),
+              method: :delete, data: { turbo_confirm: "Remove this photo?" } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

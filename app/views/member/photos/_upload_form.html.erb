@@ -1,0 +1,27 @@
+<%# Upload form — rendered inside the issue show page %>
+<% if allowed_to?(:create?, Photo.new(issue: issue)) %>
+  <%= form_with url: project_issue_photos_path(project, issue),
+        data: { controller: "photo-upload" } do |f| %>
+    <div>
+      <label>
+        Add photos
+        <input type="file"
+               name="photo[file][]"
+               accept="image/*"
+               capture="environment"
+               multiple
+               data-photo-upload-target="input"
+               data-action="change->photo-upload#preview">
+      </label>
+    </div>
+
+    <div>
+      <%= f.label :caption %>
+      <%= f.text_field :caption, placeholder: "Optional caption" %>
+    </div>
+
+    <div id="photo-previews" data-photo-upload-target="previews"></div>
+
+    <%= f.submit "Upload" %>
+  <% end %>
+<% end %>

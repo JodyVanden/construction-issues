@@ -7,6 +7,7 @@ class Member < ApplicationRecord
   has_many :reported_issues,  class_name: "Issue",   foreign_key: :reported_by_id, dependent: :destroy
   has_many :assigned_issues,  class_name: "Issue",   foreign_key: :assigned_to_id, dependent: :nullify
   has_many :events,           dependent: :destroy
+  has_many :comments,         dependent: :destroy
 
   # Enums
   enum :role, %w[owner manager contractor].index_by(&:itself)

@@ -1,0 +1,10 @@
+<%# New comment form %>
+<% if allowed_to?(:create?, Comment.new(issue: issue)) %>
+  <%= form_with model: [project, issue, Comment.new] do |f| %>
+    <div>
+      <%= f.label :body, "Add a comment" %>
+      <%= f.text_area :body, rows: 3, required: true, placeholder: "Write a comment…" %>
+    </div>
+    <%= f.submit "Post comment" %>
+  <% end %>
+<% end %>

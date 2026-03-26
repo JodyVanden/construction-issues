@@ -1,0 +1,10 @@
+<%# Single comment row %>
+<div id="<%= dom_id(comment) %>">
+  <strong><%= comment.member.name %></strong>
+  <p><%= comment.body %></p>
+  <time datetime="<%= comment.created_at.iso8601 %>"><%= comment.created_at.strftime("%d %b %Y %H:%M") %></time>
+  <% if allowed_to?(:destroy?, comment) %>
+    <%= button_to "Delete", project_issue_comment_path(project, issue, comment),
+          method: :delete, data: { turbo_confirm: "Delete this comment?" } %>
+  <% end %>
+</div>

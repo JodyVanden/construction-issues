@@ -14,6 +14,8 @@ Rails.application.routes.draw do
         member do
           patch :status
         end
+        resources :photos,   only: %i[create destroy]
+        resources :comments, only: %i[create destroy]
       end
     end
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_26_120003) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_26_120006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -22,6 +22,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_26_120003) do
   create_enum "issue_status", ["open", "in_progress", "resolved", "closed"]
   create_enum "member_role", ["owner", "manager", "contractor"]
   create_enum "project_status", ["active", "completed", "archived"]
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.bigint "record_id", null: false
+    t.string "record_type", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.string "content_type"
+    t.datetime "created_at", null: false
+    t.string "filename", null: false
+    t.string "key", null: false
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "comments", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.bigint "issue_id", null: false
+    t.bigint "member_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issue_id"], name: "index_comments_on_issue_id"
+    t.index ["member_id"], name: "index_comments_on_member_id"
+  end
 
   create_table "events", force: :cascade do |t|
     t.enum "action", null: false, enum_type: "event_action"
@@ -90,6 +128,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_26_120003) do
     t.index ["provider", "uid"], name: "index_members_on_provider_and_uid", unique: true
   end
 
+  create_table "photos", force: :cascade do |t|
+    t.string "caption"
+    t.datetime "created_at", null: false
+    t.bigint "issue_id", null: false
+    t.datetime "taken_at"
+    t.datetime "updated_at", null: false
+    t.index ["issue_id"], name: "index_photos_on_issue_id"
+  end
+
   create_table "projects", force: :cascade do |t|
     t.string "address"
     t.datetime "created_at", null: false
@@ -111,6 +158,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_26_120003) do
     t.index ["member_id"], name: "index_sessions_on_member_id"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "comments", "issues", on_delete: :cascade
+  add_foreign_key "comments", "members", on_delete: :restrict
   add_foreign_key "events", "issues", on_delete: :cascade
   add_foreign_key "events", "members", on_delete: :restrict
   add_foreign_key "issues", "locations", on_delete: :restrict
@@ -118,6 +169,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_26_120003) do
   add_foreign_key "issues", "members", column: "reported_by_id"
   add_foreign_key "issues", "projects", on_delete: :cascade
   add_foreign_key "locations", "projects", on_delete: :cascade
+  add_foreign_key "photos", "issues", on_delete: :cascade
   add_foreign_key "projects", "members", column: "created_by_id"
   add_foreign_key "sessions", "members"
 end

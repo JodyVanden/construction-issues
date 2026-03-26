@@ -51,3 +51,12 @@
 <% end %>
 
 <%= link_to "← All issues", project_issues_path(@project) %>
+
+<h2>Photos (<%= @issue.photos_count %>)</h2>
+<%= render "member/photos/photo_grid", photos: @issue.photos.ordered, project: @project, issue: @issue %>
+<%= render "member/photos/upload_form", project: @project, issue: @issue %>
+
+<h2>Comments (<%= @issue.comments_count %>)</h2>
+<%= render @issue.comments.chronological.includes(:member),
+     locals: { project: @project, issue: @issue } %>
+<%= render "member/comments/comment_form", project: @project, issue: @issue %>

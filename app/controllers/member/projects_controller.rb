@@ -1,11 +1,15 @@
 class Member::ProjectsController < Member::ApplicationController
   def index
-    @projects = Project.recent
     authorize! Project, to: :index?
+    @pagy, @projects = pagy(Project.recent.includes(:created_by), limit: 20)
   end
 
   def show
     @project = find_project
+    @open_count        = @project.issues.where(status: "open").count
+    @in_progress_count = @project.issues.where(status: "in_progress").count
+    @resolved_count    = @project.issues.where(status: "resolved").count
+    @overdue_issues    = Issue::OverdueQuery.new(@project.issues).call
   end
 
   def new

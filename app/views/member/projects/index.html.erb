@@ -1,12 +1,36 @@
-<h1>Projects</h1>
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-xl font-bold">Projects</h1>
+  <% if allowed_to?(:create?, Project) %>
+    <%= link_to "+ New project", new_project_path,
+          class: "bg-blue-600 text-white text-sm px-4 py-2 rounded-lg" %>
+  <% end %>
+</div>
 
-<% if allowed_to?(:create?, Project) %>
-  <%= link_to "New project", new_project_path %>
-<% end %>
+<% if @projects.empty? %>
+  <p class="text-gray-500">No projects yet.</p>
+<% else %>
+  <div class="space-y-3">
+    <% @projects.each do |project| %>
+      <%= link_to project_path(project),
+            class: "block bg-white rounded-xl border border-gray-200 p-4 hover:border-blue-300 transition-colors" do %>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-semibold text-gray-900"><%= project.name %></p>
+            <p class="text-sm text-gray-500 mt-0.5"><%= project.address %></p>
+          </div>
+          <span class="text-xs px-2 py-1 rounded-full <%= project.active? ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500" %>">
+            <%= project.status.humanize %>
+          </span>
+        </div>
+        <div class="flex gap-4 mt-3 text-xs text-gray-500">
+          <span><%= project.locations_count %> locations</span>
+          <span><%= project.issues_count %> issues</span>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
 
-<% @projects.each do |project| %>
-  <div>
-    <strong><%= link_to project.name, project_path(project) %></strong>
-    <span><%= project.status.humanize %> · <%= project.locations_count %> locations · <%= project.issues_count %> issues</span>
+  <div class="mt-6">
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
   </div>
 <% end %>

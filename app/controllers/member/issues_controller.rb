@@ -5,7 +5,8 @@ class Member::IssuesController < Member::ApplicationController
     authorize! Issue, to: :index?
     base = @project.issues.includes(:location, :assigned_to, :reported_by)
     base = base.where(assigned_to: @member) if @member.contractor?
-    @issues = Issue::FilterQuery.new(base.recent).call(filter_params)
+    filtered = Issue::FilterQuery.new(base.recent).call(filter_params)
+    @pagy, @issues = pagy(filtered, limit: 25)
   end
 
   def show

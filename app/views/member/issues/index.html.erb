@@ -1,0 +1,29 @@
+<h1>Issues — <%= @project.name %></h1>
+
+<%= form_with url: project_issues_path(@project), method: :get do |f| %>
+  <%= f.select :status,   [["All statuses", ""]] + Issue.statuses.keys.map { |s| [s.humanize, s] }, {}, name: "status" %>
+  <%= f.select :severity, [["All severities", ""]] + Issue.severities.keys.map { |s| [s.humanize, s] }, {}, name: "severity" %>
+  <%= f.select :category, [["All categories", ""]] + Issue.categories.keys.map { |c| [c.humanize, c] }, {}, name: "category" %>
+  <%= f.select :location_id, [["All locations", ""]] + @project.locations.ordered.map { |l| [l.name, l.id] }, {}, name: "location_id" %>
+  <%= f.submit "Filter" %>
+<% end %>
+
+<% if allowed_to?(:create?, Issue) %>
+  <%= link_to "New issue", new_project_issue_path(@project) %>
+<% end %>
+
+<% @issues.each do |issue| %>
+  <div>
+    <strong><%= link_to "#{issue.reference} — #{issue.title}", project_issue_path(@project, issue) %></strong>
+    <span><%= issue.category.humanize %></span>
+    <span><%= issue.severity.humanize %></span>
+    <span><%= issue.status.humanize %></span>
+    <span><%= issue.location_name %></span>
+    <% if issue.assigned_to %>
+      <span>→ <%= issue.assigned_to.name %></span>
+    <% end %>
+    <span><%= issue.days_open %> days open</span>
+  </div>
+<% end %>
+
+<%= link_to "Back to project", project_path(@project) %>

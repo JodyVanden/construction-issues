@@ -1,0 +1,5 @@
+<h1>Edit <%= @issue.reference %></h1>
+
+<%= render "form", issue: @issue, project: @project %>
+
+<%= link_to "Cancel", project_issue_path(@project, @issue) %>

@@ -10,6 +10,11 @@ Rails.application.routes.draw do
   scope module: :member do
     resources :projects do
       resources :locations
+      resources :issues do
+        member do
+          patch :status
+        end
+      end
     end
   end
 

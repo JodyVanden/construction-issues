@@ -1,0 +1,42 @@
+<%= form_with model: [project, issue] do |f| %>
+  <% issue.errors.each do |error| %>
+    <p><%= error.full_message %></p>
+  <% end %>
+
+  <div>
+    <%= f.label :title %>
+    <%= f.text_field :title, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :description %>
+    <%= f.text_area :description, rows: 4 %>
+  </div>
+
+  <div>
+    <%= f.label :category %>
+    <%= f.select :category, Issue.categories.keys.map { |c| [c.humanize, c] }, prompt: "Select category" %>
+  </div>
+
+  <div>
+    <%= f.label :severity %>
+    <%= f.select :severity, Issue.severities.keys.map { |s| [s.humanize, s] }, prompt: "Select severity" %>
+  </div>
+
+  <div>
+    <%= f.label :location_id, "Location" %>
+    <%= f.select :location_id, project.locations.ordered.map { |l| ["#{l.code} — #{l.name}", l.id] }, prompt: "Select location" %>
+  </div>
+
+  <div>
+    <%= f.label :assigned_to_id, "Assign to" %>
+    <%= f.select :assigned_to_id, Member.order(:name).map { |m| [m.name, m.id] }, include_blank: "Unassigned" %>
+  </div>
+
+  <div>
+    <%= f.label :due_date %>
+    <%= f.date_field :due_date %>
+  </div>
+
+  <%= f.submit %>
+<% end %>

@@ -10,14 +10,58 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_26_120001) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_26_120003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   # Custom types defined in this database.
   # Note that some types may not work with other database engines. Be careful if changing database.
+  create_enum "event_action", ["created", "status_changed", "severity_changed", "assigned", "photo_added", "comment_added"]
+  create_enum "issue_category", ["structural", "electrical", "plumbing", "finishing", "waterproofing", "other"]
+  create_enum "issue_severity", ["critical", "major", "minor"]
+  create_enum "issue_status", ["open", "in_progress", "resolved", "closed"]
   create_enum "member_role", ["owner", "manager", "contractor"]
   create_enum "project_status", ["active", "completed", "archived"]
+
+  create_table "events", force: :cascade do |t|
+    t.enum "action", null: false, enum_type: "event_action"
+    t.datetime "created_at", null: false
+    t.string "from_value"
+    t.bigint "issue_id", null: false
+    t.bigint "member_id", null: false
+    t.string "to_value"
+    t.datetime "updated_at", null: false
+    t.index ["issue_id"], name: "index_events_on_issue_id"
+    t.index ["member_id"], name: "index_events_on_member_id"
+  end
+
+  create_table "issues", force: :cascade do |t|
+    t.bigint "assigned_to_id"
+    t.enum "category", null: false, enum_type: "issue_category"
+    t.integer "comments_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.date "due_date"
+    t.integer "events_count", default: 0, null: false
+    t.bigint "location_id", null: false
+    t.integer "photos_count", default: 0, null: false
+    t.bigint "project_id", null: false
+    t.string "reference", null: false
+    t.datetime "reported_at", null: false
+    t.bigint "reported_by_id", null: false
+    t.datetime "resolved_at"
+    t.enum "severity", null: false, enum_type: "issue_severity"
+    t.enum "status", default: "open", null: false, enum_type: "issue_status"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assigned_to_id"], name: "index_issues_on_assigned_to_id"
+    t.index ["location_id"], name: "index_issues_on_location_id"
+    t.index ["project_id", "reference"], name: "index_issues_on_project_id_and_reference", unique: true
+    t.index ["project_id"], name: "index_issues_on_project_id"
+    t.index ["reported_by_id"], name: "index_issues_on_reported_by_id"
+    t.index ["severity"], name: "index_issues_on_severity"
+    t.index ["status"], name: "index_issues_on_status"
+  end
 
   create_table "locations", force: :cascade do |t|
     t.string "code", null: false
@@ -67,6 +111,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_26_120001) do
     t.index ["member_id"], name: "index_sessions_on_member_id"
   end
 
+  add_foreign_key "events", "issues", on_delete: :cascade
+  add_foreign_key "events", "members", on_delete: :restrict
+  add_foreign_key "issues", "locations", on_delete: :restrict
+  add_foreign_key "issues", "members", column: "assigned_to_id"
+  add_foreign_key "issues", "members", column: "reported_by_id"
+  add_foreign_key "issues", "projects", on_delete: :cascade
   add_foreign_key "locations", "projects", on_delete: :cascade
   add_foreign_key "projects", "members", column: "created_by_id"
   add_foreign_key "sessions", "members"

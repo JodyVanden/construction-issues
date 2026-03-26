@@ -1,0 +1,53 @@
+<h1><%= @issue.reference %> — <%= @issue.title %></h1>
+
+<p><strong>Project:</strong> <%= link_to @project.name, project_path(@project) %></p>
+<p><strong>Location:</strong> <%= @issue.location_name %></p>
+<p><strong>Category:</strong> <%= @issue.category.humanize %></p>
+<p><strong>Severity:</strong> <%= @issue.severity.humanize %></p>
+<p><strong>Status:</strong> <%= @issue.status.humanize %></p>
+<p><strong>Reported by:</strong> <%= @issue.reported_by.name %> on <%= @issue.reported_at.to_date %></p>
+<% if @issue.assigned_to %>
+  <p><strong>Assigned to:</strong> <%= @issue.assigned_to.name %></p>
+<% end %>
+<% if @issue.due_date %>
+  <p><strong>Due:</strong> <%= @issue.due_date %></p>
+<% end %>
+<% if @issue.description.present? %>
+  <p><%= @issue.description %></p>
+<% end %>
+<p><strong>Days open:</strong> <%= @issue.days_open %></p>
+
+<% if allowed_to?(:update_status?, @issue) %>
+  <h3>Update status</h3>
+  <%= form_with url: status_project_issue_path(@project, @issue), method: :patch do |f| %>
+    <%= f.select :status, Issue.statuses.keys.map { |s| [s.humanize, s] }, {}, name: "status", selected: @issue.status %>
+    <%= f.submit "Update status" %>
+  <% end %>
+<% end %>
+
+<% if allowed_to?(:update?, @issue) %>
+  <%= link_to "Edit", edit_project_issue_path(@project, @issue) %>
+<% end %>
+
+<% if allowed_to?(:destroy?, @issue) %>
+  <%= button_to "Delete", project_issue_path(@project, @issue), method: :delete,
+        data: { turbo_confirm: "Delete issue #{@issue.reference}?" } %>
+<% end %>
+
+<% if allowed_to?(:index?, Event) %>
+  <h2>Audit trail</h2>
+  <% @events.each do |event| %>
+    <p>
+      <strong><%= event.member.name %></strong>
+      <%= event.action.humanize.downcase %>
+      <% if event.from_value.present? %>
+        from <em><%= event.from_value %></em> to <em><%= event.to_value %></em>
+      <% elsif event.to_value.present? %>
+        (<em><%= event.to_value %></em>)
+      <% end %>
+      · <time datetime="<%= event.created_at.iso8601 %>"><%= event.created_at.strftime("%d %b %Y %H:%M") %></time>
+    </p>
+  <% end %>
+<% end %>
+
+<%= link_to "← All issues", project_issues_path(@project) %>

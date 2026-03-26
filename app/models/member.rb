@@ -3,6 +3,7 @@ class Member < ApplicationRecord
 
   # Associations
   has_many :sessions, dependent: :destroy
+  has_many :created_projects, class_name: "Project", foreign_key: :created_by_id, dependent: :destroy
 
   # Enums
   enum :role, %w[owner manager contractor].index_by(&:itself)

@@ -6,8 +6,11 @@ Rails.application.routes.draw do
   post "/auth/:provider/callback", to: "omniauth#create", as: :omniauth_callback
   get  "/auth/failure",            to: redirect("/sessions/new"), as: :omniauth_failure
 
-  # Member-scoped routes (Phase 1 additions go here)
+  # Member-scoped routes
   scope module: :member do
+    resources :projects do
+      resources :locations
+    end
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

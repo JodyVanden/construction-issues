@@ -1,0 +1,17 @@
+<%= form_with model: [project, location] do |f| %>
+  <% location.errors.each do |error| %>
+    <p><%= error.full_message %></p>
+  <% end %>
+
+  <div>
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :code %>
+    <%= f.text_field :code, required: true, placeholder: "e.g. L3-3B" %>
+  </div>
+
+  <%= f.submit %>
+<% end %>

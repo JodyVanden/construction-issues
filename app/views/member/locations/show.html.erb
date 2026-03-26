@@ -1,0 +1,14 @@
+<h2><%= @location.code %></h2>
+<h1><%= @location.name %></h1>
+<p>Project: <%= link_to @project.name, project_path(@project) %></p>
+
+<% if allowed_to?(:update?, @location) %>
+  <%= link_to "Edit", edit_project_location_path(@project, @location) %>
+<% end %>
+
+<% if allowed_to?(:destroy?, @location) %>
+  <%= button_to "Delete", project_location_path(@project, @location), method: :delete,
+        data: { turbo_confirm: "Delete this location? All its issues will be preserved." } %>
+<% end %>
+
+<%= link_to "Back", project_locations_path(@project) %>

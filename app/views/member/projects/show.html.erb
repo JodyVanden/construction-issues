@@ -1,0 +1,25 @@
+<h1><%= @project.name %></h1>
+<p><%= @project.address %></p>
+<p>Status: <%= @project.status.humanize %></p>
+<p>Created by <%= @project.created_by.name %></p>
+
+<h2>Locations (<%= @project.locations_count %>)</h2>
+
+<% if allowed_to?(:create?, Location) %>
+  <%= link_to "New location", new_project_location_path(@project) %>
+<% end %>
+
+<% @project.locations.ordered.each do |location| %>
+  <p><%= link_to "#{location.code} — #{location.name}", project_location_path(@project, location) %></p>
+<% end %>
+
+<% if allowed_to?(:update?, @project) %>
+  <%= link_to "Edit project", edit_project_path(@project) %>
+<% end %>
+
+<% if allowed_to?(:destroy?, @project) %>
+  <%= button_to "Delete project", project_path(@project), method: :delete,
+        data: { turbo_confirm: "Delete #{@project.name} and all its locations?" } %>
+<% end %>
+
+<%= link_to "Back to projects", projects_path %>

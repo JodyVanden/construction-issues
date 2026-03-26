@@ -1,0 +1,12 @@
+<h1>Projects</h1>
+
+<% if allowed_to?(:create?, Project) %>
+  <%= link_to "New project", new_project_path %>
+<% end %>
+
+<% @projects.each do |project| %>
+  <div>
+    <strong><%= link_to project.name, project_path(project) %></strong>
+    <span><%= project.status.humanize %> · <%= project.locations_count %> locations · <%= project.issues_count %> issues</span>
+  </div>
+<% end %>

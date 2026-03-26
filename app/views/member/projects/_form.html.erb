@@ -1,0 +1,22 @@
+<%= form_with model: project do |f| %>
+  <% project.errors.each do |error| %>
+    <p><%= error.full_message %></p>
+  <% end %>
+
+  <div>
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :address %>
+    <%= f.text_field :address %>
+  </div>
+
+  <div>
+    <%= f.label :status %>
+    <%= f.select :status, Project.statuses.keys.map { |s| [s.humanize, s] } %>
+  </div>
+
+  <%= f.submit %>
+<% end %>

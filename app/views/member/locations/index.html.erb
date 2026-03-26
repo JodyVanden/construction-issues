@@ -1,0 +1,11 @@
+<h1>Locations — <%= @project.name %></h1>
+
+<% if allowed_to?(:create?, Location) %>
+  <%= link_to "New location", new_project_location_path(@project) %>
+<% end %>
+
+<% @locations.each do |location| %>
+  <p><%= link_to "#{location.code} — #{location.name}", project_location_path(@project, location) %></p>
+<% end %>
+
+<%= link_to "Back to project", project_path(@project) %>

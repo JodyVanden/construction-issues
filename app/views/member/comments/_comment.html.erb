@@ -1,10 +1,19 @@
 <%# Single comment row %>
-<div id="<%= dom_id(comment) %>">
-  <strong><%= comment.member.name %></strong>
-  <p><%= comment.body %></p>
-  <time datetime="<%= comment.created_at.iso8601 %>"><%= comment.created_at.strftime("%d %b %Y %H:%M") %></time>
-  <% if allowed_to?(:destroy?, comment) %>
-    <%= button_to "Delete", project_issue_comment_path(project, issue, comment),
-          method: :delete, data: { turbo_confirm: "Delete this comment?" } %>
-  <% end %>
+<div id="<%= dom_id(comment) %>" class="bg-white rounded-xl border border-gray-200 px-4 py-3">
+  <div class="flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <span class="text-sm font-medium text-gray-900"><%= comment.member.name %></span>
+      <p class="text-sm text-gray-700 mt-1"><%= comment.body %></p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <time class="text-xs text-gray-400" datetime="<%= comment.created_at.iso8601 %>">
+        <%= comment.created_at.strftime("%d %b %H:%M") %>
+      </time>
+      <% if allowed_to?(:destroy?, comment) %>
+        <%= button_to "✕", project_issue_comment_path(project, issue, comment),
+              method: :delete, data: { turbo_confirm: "Delete this comment?" },
+              class: "text-gray-400 hover:text-red-500 bg-transparent border-0 p-0 cursor-pointer text-xs" %>
+      <% end %>
+    </div>
+  </div>
 </div>

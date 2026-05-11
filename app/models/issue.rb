@@ -40,4 +40,12 @@ class Issue < ApplicationRecord
     end_date = resolved_at&.to_date || Date.today
     (end_date - reported_at.to_date).to_i
   end
+
+  def overdue?
+    open_or_in_progress? && due_date.present? && due_date < Date.today
+  end
+
+  def open_or_in_progress?
+    status.in?(%w[open in_progress])
+  end
 end

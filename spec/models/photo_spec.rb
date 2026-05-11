@@ -3,7 +3,8 @@ require "rails_helper"
 RSpec.describe Photo, type: :model do
   describe "validations" do
     it "requires an attached file" do
-      expect(build(:photo)).not_to be_valid
+      photo = Photo.new(issue: create(:issue))
+      expect(photo).not_to be_valid
     end
   end
 

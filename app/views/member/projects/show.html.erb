@@ -1,29 +1,77 @@
-<div class="flex items-start justify-between mb-6">
-  <div>
-    <h1 class="text-xl font-bold"><%= @project.name %></h1>
-    <p class="text-sm text-gray-500 mt-1"><%= @project.address %></p>
+<%
+  severity_dot = {
+    "critical" => "bg-red-500",
+    "major"    => "bg-orange-400",
+    "minor"    => "bg-gray-300"
+  }
+  status_badge = {
+    "open"        => "bg-orange-100 text-orange-700",
+    "in_progress" => "bg-blue-100 text-blue-700",
+    "resolved"    => "bg-green-100 text-green-700",
+    "closed"      => "bg-gray-100 text-gray-500"
+  }
+%>
+
+<%# Header %>
+<div class="flex items-start justify-between gap-4 mb-6">
+  <div class="min-w-0">
+    <div class="flex items-center gap-2 mb-1">
+      <span class="text-xs px-2 py-0.5 rounded-full <%= @project.active? ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' %>">
+        <%= @project.status.humanize %>
+      </span>
+    </div>
+    <h1 class="text-xl font-bold text-gray-900"><%= @project.name %></h1>
+    <p class="text-sm text-gray-500 mt-0.5"><%= @project.address %></p>
   </div>
-  <span class="text-xs px-2 py-1 rounded-full <%= @project.active? ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500" %>">
-    <%= @project.status.humanize %>
-  </span>
+
+  <%# Actions dropdown %>
+  <% if allowed_to?(:update?, @project) || allowed_to?(:destroy?, @project) %>
+    <details class="relative shrink-0" data-controller="dropdown">
+      <summary class="list-none cursor-pointer bg-white border border-gray-200 hover:border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 select-none">
+        &#8943;
+      </summary>
+      <div class="absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1 text-sm">
+        <% if allowed_to?(:update?, @project) %>
+          <%= link_to "Edit project", edit_project_path(@project),
+                class: "block px-4 py-2 text-gray-700 hover:bg-gray-50" %>
+          <%= link_to "Manage locations", project_locations_path(@project),
+                class: "block px-4 py-2 text-gray-700 hover:bg-gray-50" %>
+        <% end %>
+        <% if allowed_to?(:destroy?, @project) %>
+          <div class="border-t border-gray-100 mt-1 pt-1">
+            <%= button_to "Delete project", project_path(@project), method: :delete,
+                  class: "block w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 bg-transparent border-0 cursor-pointer",
+                  data: { turbo_confirm: "Delete #{@project.name} and everything in it?" } %>
+          </div>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
 </div>
 
-<%# Stats row %>
+<%# Stats row — click to filter issues %>
+<%
+  stat_cards = [
+    { status: "open",        count: @open_count,        color: "text-orange-500", active_ring: "ring-2 ring-orange-300" },
+    { status: "in_progress", count: @in_progress_count, color: "text-blue-500",   active_ring: "ring-2 ring-blue-300" },
+    { status: "resolved",    count: @resolved_count,    color: "text-green-500",  active_ring: "ring-2 ring-green-300" }
+  ]
+%>
 <div class="grid grid-cols-3 gap-3 mb-6">
-  <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
-    <p class="text-2xl font-bold text-orange-500"><%= @open_count %></p>
-    <p class="text-xs text-gray-500 mt-1">Open</p>
-  </div>
-  <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
-    <p class="text-2xl font-bold text-blue-500"><%= @in_progress_count %></p>
-    <p class="text-xs text-gray-500 mt-1">In progress</p>
-  </div>
-  <div class="bg-white rounded-xl border border-gray-200 p-4 text-center">
-    <p class="text-2xl font-bold text-green-500"><%= @resolved_count %></p>
-    <p class="text-xs text-gray-500 mt-1">Resolved</p>
-  </div>
+  <% stat_cards.each do |card| %>
+    <%
+      active = @status_filter == card[:status]
+      href   = active ? project_path(@project) : project_path(@project, status: card[:status])
+    %>
+    <%= link_to href,
+          class: "bg-white rounded-xl border border-gray-200 p-4 text-center hover:border-gray-300 transition-colors #{ active ? card[:active_ring] : '' }" do %>
+      <p class="text-2xl font-bold <%= card[:color] %>"><%= card[:count] %></p>
+      <p class="text-xs text-gray-500 mt-1"><%= card[:status].humanize %></p>
+    <% end %>
+  <% end %>
 </div>
 
+<%# Overdue banner %>
 <% if @overdue_issues.any? %>
   <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
     <p class="text-sm font-semibold text-red-700 mb-2">Overdue (<%= @overdue_issues.count %>)</p>
@@ -37,40 +85,45 @@
   </div>
 <% end %>
 
+<%# Issues list %>
 <div class="flex items-center justify-between mb-3">
-  <h2 class="font-semibold">Issues (<%= @project.issues_count %>)</h2>
-  <%= link_to "View all", project_issues_path(@project), class: "text-sm text-blue-600" %>
+  <h2 class="font-semibold">
+    <% if @status_filter %>
+      <%= @status_filter.humanize %> issues
+    <% else %>
+      Issues (<%= @project.issues_count %>)
+    <% end %>
+  </h2>
+  <div class="flex items-center gap-3">
+    <% if allowed_to?(:create?, Issue) %>
+      <%= link_to "+ New issue", new_project_issue_path(@project),
+            class: "text-sm bg-blue-600 text-white px-3 py-1 rounded-lg" %>
+    <% end %>
+    <%= link_to "View all", project_issues_path(@project, status: @status_filter), class: "text-sm text-blue-600" %>
+  </div>
 </div>
 
-<div class="flex items-center justify-between mb-3 mt-6">
-  <h2 class="font-semibold">Locations (<%= @project.locations_count %>)</h2>
-  <% if allowed_to?(:create?, Location) %>
-    <%= link_to "+ Add location", new_project_location_path(@project), class: "text-sm text-blue-600" %>
-  <% end %>
-</div>
-
-<div class="space-y-2">
-  <% @project.locations.ordered.each do |location| %>
-    <div class="flex items-center justify-between bg-white rounded-xl border border-gray-200 px-4 py-3 text-sm">
-      <%= link_to project_location_path(@project, location), class: "font-medium text-gray-900 hover:text-blue-600" do %>
-        <span class="text-gray-400 mr-2"><%= location.code %></span><%= location.name %>
+<% if @recent_issues.empty? %>
+  <p class="text-sm text-gray-400 mb-6">No issues yet.</p>
+<% else %>
+  <div class="space-y-1.5 mb-6">
+    <% @recent_issues.each do |issue| %>
+      <%= link_to project_issue_path(@project, issue),
+            class: "flex items-center gap-3 bg-white rounded-xl border border-gray-200 px-4 py-3 hover:border-blue-200 transition-colors" do %>
+        <span class="w-2 h-2 rounded-full shrink-0 <%= severity_dot[issue.severity] %>"></span>
+        <span class="text-xs font-mono text-gray-400 shrink-0"><%= issue.reference %></span>
+        <span class="text-sm text-gray-900 font-medium flex-1 truncate"><%= issue.title %></span>
+        <span class="text-xs px-2 py-0.5 rounded-full shrink-0 <%= status_badge[issue.status] %>">
+          <%= issue.status.humanize %>
+        </span>
+        <% if issue.location %>
+          <span class="text-xs text-gray-400 shrink-0 hidden sm:block"><%= issue.location.code %></span>
+        <% end %>
       <% end %>
-      <span class="text-gray-400"><%= location.issues_count %> issues</span>
-    </div>
-  <% end %>
-</div>
+    <% end %>
+  </div>
+<% end %>
 
-<div class="mt-6 flex gap-3 text-sm">
-  <% if allowed_to?(:update?, @project) %>
-    <%= link_to "Edit project", edit_project_path(@project), class: "text-gray-600 hover:text-gray-900" %>
-  <% end %>
-  <% if allowed_to?(:destroy?, @project) %>
-    <%= button_to "Delete project", project_path(@project), method: :delete,
-          class: "text-red-500 bg-transparent border-0 p-0 cursor-pointer text-sm",
-          data: { turbo_confirm: "Delete #{@project.name} and everything in it?" } %>
-  <% end %>
-</div>
-
-<div class="mt-4">
+<div class="pb-2">
   <%= link_to "← All projects", projects_path, class: "text-sm text-gray-500" %>
 </div>

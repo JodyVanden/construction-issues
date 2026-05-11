@@ -52,6 +52,8 @@ class Member::IssuesController < Member::ApplicationController
     authorize! @issue, to: :update_status?
     Issue::StatusUpdater.new(@issue, member: @member).call(params[:status])
     redirect_to project_issue_path(@project, @issue)
+  rescue ActionPolicy::Unauthorized
+    raise
   rescue => err
     Rails.error.report(err, handled: true)
     redirect_to project_issue_path(@project, @issue), alert: "Status could not be updated."

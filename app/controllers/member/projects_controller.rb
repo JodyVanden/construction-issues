@@ -11,6 +11,10 @@ class Member::ProjectsController < Member::ApplicationController
     @in_progress_count = @project.issues.where(status: "in_progress").count
     @resolved_count    = @project.issues.where(status: "resolved").count
     @overdue_issues    = Issue::OverdueQuery.new(@project.issues).call
+    scope = @project.issues.recent.includes(:location, :reported_by)
+    scope = scope.where(status: params[:status]) if params[:status].present?
+    @status_filter     = params[:status].presence
+    @recent_issues     = scope.limit(10)
   end
 
   def new

@@ -27,7 +27,7 @@ RSpec.describe Issue, type: :model do
   describe "#days_open" do
     it "counts days from reported_at to today for open issues" do
       issue = create(:issue)
-      issue.update_columns(reported_at: 5.days.ago)
+      issue.update_columns(reported_at: (Date.today - 5).beginning_of_day)
       expect(issue.days_open).to eq(5)
     end
 

@@ -2,7 +2,11 @@ class Member::PhotosController < Member::ApplicationController
   before_action :set_project_and_issue
 
   def create
-    @photo = @issue.photos.new(photo_params)
+    file = params.dig(:photo, :file)
+    return redirect_to(project_issue_path(@project, @issue), alert: "Please select a file.") unless file
+
+    @photo = @issue.photos.new(caption: params.dig(:photo, :caption))
+    @photo.file.attach(file)
     authorize! @photo, to: :create?
 
     if @photo.save

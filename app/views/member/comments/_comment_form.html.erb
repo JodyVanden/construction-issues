@@ -1,10 +1,11 @@
 <%# New comment form %>
 <% if allowed_to?(:create?, Comment.new(issue: issue)) %>
-  <%= form_with model: [project, issue, Comment.new] do |f| %>
-    <div>
-      <%= f.label :body, "Add a comment" %>
-      <%= f.text_area :body, rows: 3, required: true, placeholder: "Write a comment…" %>
+  <%= form_with model: [project, issue, Comment.new], class: "mt-4" do |f| %>
+    <div class="mb-2">
+      <%= f.text_area :body, rows: 3, required: true, placeholder: "Write a comment…",
+            class: "w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" %>
     </div>
-    <%= f.submit "Post comment" %>
+    <%= f.submit "Post comment",
+          class: "bg-gray-800 hover:bg-gray-900 text-white text-sm font-medium px-4 py-2 rounded-lg cursor-pointer transition-colors" %>
   <% end %>
 <% end %>

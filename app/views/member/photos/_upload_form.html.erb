@@ -1,27 +1,32 @@
 <%# Upload form — rendered inside the issue show page %>
 <% if allowed_to?(:create?, Photo.new(issue: issue)) %>
   <%= form_with url: project_issue_photos_path(project, issue),
+        scope: :photo,
+        multipart: true,
         data: { controller: "photo-upload" } do |f| %>
-    <div>
-      <label>
+    <div class="mb-3">
+      <label class="flex items-center gap-2 text-sm font-medium text-blue-600 cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
         Add photos
         <input type="file"
-               name="photo[file][]"
+               name="photo[file]"
                accept="image/*"
                capture="environment"
-               multiple
+               class="hidden"
                data-photo-upload-target="input"
                data-action="change->photo-upload#preview">
       </label>
     </div>
 
-    <div>
-      <%= f.label :caption %>
-      <%= f.text_field :caption, placeholder: "Optional caption" %>
+    <div id="photo-previews" data-photo-upload-target="previews" class="grid grid-cols-3 gap-2 mb-3"></div>
+
+    <div class="flex gap-2 items-center">
+      <%= f.text_field :caption, placeholder: "Optional caption",
+            class: "flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      <%= f.submit "Upload",
+            class: "bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-1.5 rounded-lg cursor-pointer transition-colors" %>
     </div>
-
-    <div id="photo-previews" data-photo-upload-target="previews"></div>
-
-    <%= f.submit "Upload" %>
   <% end %>
 <% end %>
